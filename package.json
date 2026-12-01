@@ -27,7 +27,9 @@
     "react-dom": "^18.3.1",
     "socket.io": "^4.8.1",
     "socket.io-client": "^4.8.1",
-    "multer": "^1.4.5-lts.1"
+    "multer": "^1.4.5-lts.1",
+    "@simplewebauthn/server": "^13.1.2",
+    "@simplewebauthn/browser": "^13.1.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.2.0",
@@ -55,6 +57,9 @@
     "productName": "PrintFlow",
     "win": {
       "target": "nsis"
+    },
+    "directories": {
+      "output": "release"
     }
   },
   "main": "desktop/main.cjs"
