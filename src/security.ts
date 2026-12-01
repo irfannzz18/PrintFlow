@@ -1,0 +1,1 @@
+export function makeToken(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=crypto.getRandomValues(new Uint8Array(4));return'PF-'+Array.from(b,x=>chars[x%chars.length]).join('')}
