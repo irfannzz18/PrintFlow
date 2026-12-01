@@ -1,25 +1,26 @@
 # PrintFlow — Smart Printer by QR
 
-PrintFlow is a two-interface print-shop workflow: a customer portal and a shopkeeper kiosk. The same responsive app runs as two distinct routes.
+PrintFlow is a customer-first QR printing app with a separate shop-owner console. The home screen is deliberately simple: four print choices in a 2×2 grid, a nearby-location map, and a small QR scanner. The only bottom tabs are **Home** and **Account**. Shop-owner tools are kept inside Account.
 
-## Routes
-- **Customer app:** `/?view=customer`
-- **Shopkeeper app:** `/?view=shop`
-- **Side-by-side demo:** `/`
+## Customer app
 
-## Included
-- React 18 + TypeScript + Vite + Tailwind styling.
-- PDF page counting with pdf-lib; PNG/JPG upload validation.
-- SHA-256 file fingerprint via Web Crypto.
-- QR shop code and pickup token generation.
-- WebAuthn passkey registration and server-side verification using the device's supported fingerprint, face unlock, or Windows Hello prompt. No biometric images are sent to PrintFlow.
-- Windows NSIS installer packaging workflow; successful workflow artifacts appear under Actions.
-- Express API, SQLite order metadata, temporary file uploads and Socket.IO shop notifications.
-- Browser print workflow and Web Bluetooth device picker where supported.
-- Capacitor Android wrapper configuration and Electron Windows packaging configuration.
+- Four quick choices: Single side, Front & back, Black & white, Full colour.
+- Paper customization after choosing a print mode: A4, A3, A5, Legal, Photo 4×6, Photo 5×7 and Aadhaar Xerox.
+- PDF/JPG/PNG upload, PDF page counting, copy count and estimated price.
+- QR scanning using the camera or a QR image selected from the gallery.
+- Current location permission and a Google Maps view for the user's current coordinates.
+- Light, dark and system appearance.
+- Account UI for Google, email/password and phone/SMS OTP authentication through Firebase.
+- WebAuthn passkey registration and verification after account sign-in. Fingerprint/face data remains with the device authenticator.
 
-## Run locally
+## Shop-owner console
+
+Open **Account → Shop owner access**. Set the shop ID and display the generated QR at the counter. The console receives live print-job notifications and provides a browser print hand-off. It is intentionally not shown as a Home button or a public admin tab.
+
+## Local development
+
 Requires Node.js 20+ and npm.
+
 ```bash
 git clone https://github.com/irfannzz18/PrintFlow.git
 cd PrintFlow
@@ -27,40 +28,49 @@ npm install
 cp .env.example .env
 npm run dev
 ```
-Vite is on `http://localhost:5173`; API is on `http://localhost:8787`.
 
-## Production deployment
-```bash
-npm run build
-npm start
-```
-Deploy as a Node web service. Keep a persistent disk mounted for `data/`; set `DATABASE_PATH` and `UPLOAD_DIR` to that disk. The included `render.yaml` describes a Render service.
+Vite runs at `http://localhost:5173`; the Express API runs at `http://localhost:8787`.
+
+## Firebase authentication setup
+
+Create a Firebase project and register a Web app. In Firebase Authentication, enable **Google**, **Email/Password**, and **Phone** providers. Add the web app config values to the environment:
+
+- `VITE_FIREBASE_API_KEY`
+- `VITE_FIREBASE_AUTH_DOMAIN`
+- `VITE_FIREBASE_PROJECT_ID`
+- `VITE_FIREBASE_APP_ID`
+- `VITE_FIREBASE_MESSAGING_SENDER_ID`
+
+For GitHub Actions APK/EXE builds, add `VITE_FIREBASE_API_KEY` as a GitHub Actions secret and the remaining `VITE_FIREBASE_*` values as repository Actions variables (or set them all as secrets and update the workflow references). In Firebase Authentication, add the deployed domain to Authorized domains. Phone sign-in requires Firebase's reCAPTCHA flow and SMS quotas.
+
+Passkeys require HTTPS and the exact hostname/origin. Set `WEBAUTHN_RP_ID` and `WEBAUTHN_ORIGIN` on the API service. A passkey is device-bound; the app never receives biometric images.
+
+## Backend and Render
+
+The included `render.yaml` describes a Node web service with a persistent disk for SQLite and uploaded print files. Deploy the Blueprint from:
+
+`https://dashboard.render.com/blueprint/new?repo=https://github.com/irfannzz18/PrintFlow`
+
+The Android/Windows app uses `VITE_API_URL` (defaults to `https://printflow.onrender.com`) to reach the hosted API. If your Render service has a different hostname, set `VITE_API_URL` in GitHub Actions variables and rebuild both binaries.
 
 ## Android and Windows builds
-Android (requires Android Studio and Android SDK):
-```bash
-npm run build
-npx cap add android
-npx cap sync android
-npx cap open android
-```
-In Android Studio choose Build > Build Bundle(s) / APK(s).
 
-Windows (run on Windows):
-```bash
-npm run desktop
-npm run desktop:build
-```
-Electron Builder creates a Windows installer in `dist/` or `release/` according to its configuration. Native packages are built on their target OS/CI runners; APK and EXE binaries are not committed.
+Every push to `main` triggers:
+- A web TypeScript/Vite build.
+- An Android debug APK build with camera and location permissions and the PrintFlow launcher icon.
+- A Windows NSIS installer build.
 
-## Biometric sign-in setup\nPasskeys require HTTPS in production. Set `WEBAUTHN_RP_ID` to the exact hostname (for example, `printflow.example.com`) and `WEBAUTHN_ORIGIN` to the exact origin (for example, `https://printflow.example.com`). Local development defaults to `localhost` and `http://localhost:5173`. Passkeys are tied to the relying-party domain and device/platform authenticator.\n\n## Printer compatibility
-The shop interface requests a Bluetooth GATT device using Web Bluetooth when the browser supports it (typically Chrome, secure HTTPS context, user gesture). This does not support every printer. Many common printers use Bluetooth Classic, proprietary protocols, USB, Wi-Fi, or operating-system drivers. Those require a native Android printer SDK/bridge or the OS print service. The browser print action opens the system print dialog; it does not silently select or guarantee a physical printer.
+Download `PrintFlow-Android-APK` and `PrintFlow-Windows-Installer` from the Artifacts section of the successful GitHub Actions run. These are CI test/release artifacts; Android release signing and Windows code signing have not been configured.
 
-## Payment and privacy status
-Checkout is labelled **demo payment** and does not debit a UPI account. Real payment requires a payment gateway, server-side order creation, signature verification and webhooks. Uploaded documents are stored temporarily on the API server so the shop device can print them. The current demo does not implement end-to-end AES encryption, complete production access control/session management, or a certified secure-erasure mechanism. Passkey endpoints verify device credentials, but this must not be treated as a complete production security review. Do not upload Aadhaar, identity documents, financial records or other sensitive files to a public demo. Deploy HTTPS, authentication, encrypted storage, retention controls and a reviewed privacy process before real customers use it.
+## Current integration limits — read before public launch
 
-## Shop configuration
-The demonstration shop is `Smart Printer`, kiosk `BLR-04`, Campus Print Hub, Bengaluru. Change the `SHOP` constant in `src/App.tsx` for your shop.
+- Checkout is not yet connected to UPI/Razorpay; the app currently submits a print request and estimates its price.
+- The shop print action opens the document in the operating system/browser print dialog. It does not yet guarantee direct, unattended printing to every USB, Wi-Fi, Bluetooth Classic or GATT printer.
+- Shop-owner authentication/authorization and customer-to-shop job access control need a production security implementation before public deployment. Do not expose sensitive customer files on a public service.
+- The current SQLite/upload flow is a development foundation, not a certified secure document-erasure service. Add encryption, strict retention/deletion, rate limiting, monitoring, backups and a security review before handling Aadhaar, identity, financial or other sensitive documents.
+- The Google Maps view shows the user's current location. A verified nationwide directory of participating PrintFlow machines must be built and maintained before the app can show real machines in every city or village.
+- Android asks for location/camera permissions when the feature is used. Apps cannot silently switch the phone's Wi-Fi, GPS or Bluetooth system toggles on; users must enable those controls in Android quick settings.
 
 ## License
+
 MIT
