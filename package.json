@@ -9,7 +9,8 @@
     "client:dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
     "start": "tsx server/index.ts",
-    "desktop:build": "npm run build && electron-builder --win nsis"
+    "desktop:build": "npm run build && electron-builder --win nsis",
+    "desktop": "electron ."
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
@@ -46,7 +47,8 @@
     "tsx": "^4.19.2",
     "typescript": "~5.6.2",
     "vite": "^5.4.11",
-    "@vitejs/plugin-react": "^4.3.4"
+    "@vitejs/plugin-react": "^4.3.4",
+    "@types/multer": "^1.4.12"
   },
   "build": {
     "appId": "in.printflow.desktop",
@@ -54,5 +56,6 @@
     "win": {
       "target": "nsis"
     }
-  }
+  },
+  "main": "desktop/main.cjs"
 }
