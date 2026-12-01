@@ -1,56 +1,64 @@
 # PrintFlow — Smart Printer by QR
 
-Two-sided virtual print shop platform: a customer portal and a shopkeeper kiosk, backed by an Express/Socket.IO API.
+PrintFlow is a two-interface print-shop workflow: a customer portal and a shopkeeper kiosk. The same responsive app runs as two distinct routes.
 
-## Apps
-- Customer: `/?view=customer` — join a shop by QR/code, upload PDF/images, configure paper, colour, sides and copies, then submit an order.
-- Shopkeeper: `/?view=shop` — shop QR, live queue, printer connection status, order workflow and daily totals.
-- Demo: `/` — side-by-side customer and shop views.
+## Routes
+- **Customer app:** `/?view=customer`
+- **Shopkeeper app:** `/?view=shop`
+- **Side-by-side demo:** `/`
 
-## Stack
-React 18, TypeScript, Vite, Tailwind, pdf-lib, QRCode, Express, Socket.IO, SQLite (better-sqlite3), Capacitor Android wrapper and Electron desktop wrapper.
+## Included
+- React 18 + TypeScript + Vite + Tailwind styling.
+- PDF page counting with pdf-lib; PNG/JPG upload validation.
+- SHA-256 file fingerprint via Web Crypto.
+- QR shop code and pickup token generation.
+- Express API, SQLite order metadata, temporary file uploads and Socket.IO shop notifications.
+- Browser print workflow and Web Bluetooth device picker where supported.
+- Capacitor Android wrapper configuration and Electron Windows packaging configuration.
 
 ## Run locally
+Requires Node.js 20+ and npm.
 ```bash
+git clone https://github.com/irfannzz18/PrintFlow.git
+cd PrintFlow
 npm install
 cp .env.example .env
 npm run dev
 ```
-Vite runs on http://localhost:5173 and API on http://localhost:8787. The Vite server proxies /api and /socket.io to the API.
+Vite is on `http://localhost:5173`; API is on `http://localhost:8787`.
 
-## Production
+## Production deployment
 ```bash
 npm run build
 npm start
 ```
-Set `PORT`, `CLIENT_ORIGIN` and `DATABASE_PATH` on your host. Deploy the Node service with persistent disk storage for SQLite. The app serves the built frontend from Express.
+Deploy as a Node web service. Keep a persistent disk mounted for `data/`; set `DATABASE_PATH` and `UPLOAD_DIR` to that disk. The included `render.yaml` describes a Render service.
 
-## Android / Windows
+## Android and Windows builds
+Android (requires Android Studio and Android SDK):
 ```bash
 npm run build
 npx cap add android
 npx cap sync android
 npx cap open android
 ```
-Build the APK from Android Studio (Build > Build Bundle(s) / APK(s)). For Windows, install dependencies on Windows and run `npm run desktop:build`; the Electron builder produces an installer. Native builds require the Android SDK / Windows build environment.
+In Android Studio choose Build > Build Bundle(s) / APK(s).
 
-## Printer connectivity
-The shop app offers Web Bluetooth where supported (Chrome on Android/desktop, HTTPS, user gesture, compatible GATT printer). Many receipt printers use Bluetooth Classic or vendor-specific protocols and are not exposed by Web Bluetooth. For those devices use a manufacturer Android SDK/native bridge; the UI never reports a connection unless the browser confirms one. Standard A4 printers can use the system print dialog / OS printer driver. The shopkeeper can print a PDF/image using the browser print dialog.
-
-## Security and privacy
-Uploads are validated and stored temporarily on the server so the shop device can retrieve them. This is not end-to-end AES encryption: use HTTPS, restrict access, configure short retention, and do not upload Aadhaar or other sensitive identity documents until you have deployed authentication, authorization, encrypted object storage, and a legally reviewed privacy process. The demo uses a local shop access code and expiring file records; production deployment should add account authentication and payment-provider webhooks.
-
-## Payments
-Checkout is explicitly marked **demo payment** and does not collect money. Integrate Razorpay/UPI with server-side order creation, signature verification and webhooks before accepting real payments.
-
-## GitHub
-Create an empty repository, then:
+Windows (run on Windows):
 ```bash
-git clone https://github.com/irfannzz18/PrintFlow.git
-cd PrintFlow
-npm install
-npm run dev
+npm run desktop
+npm run desktop:build
 ```
+Electron Builder creates a Windows installer in `dist/` or `release/` according to its configuration. Native packages are built on their target OS/CI runners; APK and EXE binaries are not committed.
+
+## Printer compatibility
+The shop interface requests a Bluetooth GATT device using Web Bluetooth when the browser supports it (typically Chrome, secure HTTPS context, user gesture). This does not support every printer. Many common printers use Bluetooth Classic, proprietary protocols, USB, Wi-Fi, or operating-system drivers. Those require a native Android printer SDK/bridge or the OS print service. The browser print action opens the system print dialog; it does not silently select or guarantee a physical printer.
+
+## Payment and privacy status
+Checkout is labelled **demo payment** and does not debit a UPI account. Real payment requires a payment gateway, server-side order creation, signature verification and webhooks. Uploaded documents are stored temporarily on the API server so the shop device can print them. The current demo does not implement end-to-end AES encryption, user authentication, production access control, or a certified secure-erasure mechanism. Do not upload Aadhaar, identity documents, financial records or other sensitive files to a public demo. Deploy HTTPS, authentication, encrypted storage, retention controls and a reviewed privacy process before real customers use it.
+
+## Shop configuration
+The demonstration shop is `Smart Printer`, kiosk `BLR-04`, Campus Print Hub, Bengaluru. Change the `SHOP` constant in `src/App.tsx` for your shop.
 
 ## License
 MIT
