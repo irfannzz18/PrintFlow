@@ -27,6 +27,14 @@ const pool = new Pool({
 
 async function initializeDatabase() {
   await pool.query(`
+    CREATE TABLE IF NOT EXISTS shops (
+      shop_id TEXT PRIMARY KEY, display_name TEXT NOT NULL DEFAULT 'Print shop',
+      available BOOLEAN NOT NULL DEFAULT TRUE, color_available BOOLEAN NOT NULL DEFAULT TRUE,
+      bw_available BOOLEAN NOT NULL DEFAULT TRUE,
+      paper_sizes JSONB NOT NULL DEFAULT '["A4","A3","A5","Legal","Photo 4×6","Photo 5×7","Aadhaar Xerox"]'::jsonb,
+      printer_type TEXT NOT NULL DEFAULT 'system', printer_address TEXT,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
     CREATE TABLE IF NOT EXISTS jobs (
       id TEXT PRIMARY KEY, token TEXT NOT NULL, shop_id TEXT NOT NULL,
       file_path TEXT NOT NULL, file_name TEXT NOT NULL, mime_type TEXT NOT NULL,
@@ -77,6 +85,30 @@ app.post('/api/jobs', upload.single('file'), async (req, res) => {
     res.status(400).json({ error: error instanceof Error ? error.message : 'Invalid order' });
   }
 });
+
+app.get('/api/shops/:shopId', async (req, res) => {
+  if (!/^[A-Z0-9-]{2,20}$/.test(req.params.shopId)) return res.status(400).json({ error: 'Invalid shop code' });
+  const result = await pool.query('SELECT shop_id,display_name,available,color_available,bw_available,paper_sizes,printer_type,updated_at FROM shops WHERE shop_id=$1', [req.params.shopId]);
+  if (!result.rowCount) return res.json({ shopId: req.params.shopId, displayName: 'Print shop', available: true, colorAvailable: true, bwAvailable: true, paperSizes: ['A4','A3','A5','Legal','Photo 4×6','Photo 5×7','Aadhaar Xerox'], printerType: 'system' });
+  const row = result.rows[0];
+  res.json({ shopId: row.shop_id, displayName: row.display_name, available: row.available, colorAvailable: row.color_available, bwAvailable: row.bw_available, paperSizes: row.paper_sizes, printerType: row.printer_type, updatedAt: row.updated_at });
+});
+app.put('/api/admin/shops/:shopId', async (req, res) => {
+  const key = process.env.PRINTFLOW_ADMIN_KEY;
+  if (!key || req.get('x-admin-key') !== key) return res.sendStatus(401);
+  const shopId = req.params.shopId.toUpperCase();
+  if (!/^[A-Z0-9-]{2,20}$/.test(shopId)) return res.status(400).json({ error: 'Invalid shop code' });
+  const body = req.body || {};
+  const sizes = Array.isArray(body.paperSizes) ? body.paperSizes.filter((x: unknown) => typeof x === 'string' && x.length <= 40).slice(0, 20) : ['A4'];
+  const result = await pool.query(
+    'INSERT INTO shops(shop_id,display_name,available,color_available,bw_available,paper_sizes,printer_type,printer_address,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,NOW()) ON CONFLICT(shop_id) DO UPDATE SET display_name=EXCLUDED.display_name,available=EXCLUDED.available,color_available=EXCLUDED.color_available,bw_available=EXCLUDED.bw_available,paper_sizes=EXCLUDED.paper_sizes,printer_type=EXCLUDED.printer_type,printer_address=EXCLUDED.printer_address,updated_at=NOW() RETURNING shop_id,display_name,available,color_available,bw_available,paper_sizes,printer_type,updated_at',
+    [shopId, String(body.displayName || 'Print shop').slice(0,80), body.available !== false, body.colorAvailable !== false, body.bwAvailable !== false, JSON.stringify(sizes), ['system','network','bluetooth','usb','ipp','escpos'].includes(body.printerType) ? body.printerType : 'system', typeof body.printerAddress === 'string' ? body.printerAddress.slice(0,200) : null]
+  );
+  const row = result.rows[0];
+  io.emit('shop:settings', { shopId, updatedAt: row.updated_at });
+  res.json({ shopId: row.shop_id, displayName: row.display_name, available: row.available, colorAvailable: row.color_available, bwAvailable: row.bw_available, paperSizes: row.paper_sizes, printerType: row.printer_type, updatedAt: row.updated_at });
+});
+
 app.get('/api/shops/:shopId/jobs', async (req, res) => {
   if (!/^[A-Z0-9-]{2,20}$/.test(req.params.shopId)) return res.status(400).json({ error: 'Invalid shop code' });
   const result = await pool.query('SELECT payload, status, created_at, file_name FROM jobs WHERE shop_id=$1 ORDER BY created_at DESC LIMIT 100', [req.params.shopId]);
