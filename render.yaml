@@ -14,3 +14,17 @@ services:
         value: /opt/render/project/src/data/printflow.sqlite
       - key: UPLOAD_DIR
         value: /opt/render/project/src/data/uploads
+      - key: WEBAUTHN_RP_ID
+        value: printflow.onrender.com
+      - key: WEBAUTHN_ORIGIN
+        value: https://printflow.onrender.com
+      - key: VITE_FIREBASE_API_KEY
+        sync: false
+      - key: VITE_FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: VITE_FIREBASE_PROJECT_ID
+        sync: false
+      - key: VITE_FIREBASE_APP_ID
+        sync: false
+      - key: VITE_FIREBASE_MESSAGING_SENDER_ID
+        sync: false
