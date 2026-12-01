@@ -1,0 +1,1 @@
+const{app,BrowserWindow}=require('electron');const path=require('node:path');function open(){const w=new BrowserWindow({width:1360,height:900,minWidth:900,webPreferences:{contextIsolation:true,nodeIntegration:false}});w.loadFile(path.join(__dirname,'../dist/index.html'))}app.whenReady().then(open);app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit()});
