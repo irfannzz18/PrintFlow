@@ -2,19 +2,27 @@ services:
   - type: web
     name: printflow
     runtime: node
+    plan: free
+    region: singapore
+    branch: feature/printflow-fullstack-rebuild
     buildCommand: npm install && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
-    disk:
-      name: printflow-data
-      mountPath: /opt/render/project/src/data
-      sizeGB: 1
+    autoDeployTrigger: checksPass
     envVars:
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: printflow-db
+          property: connectionString
       - key: UPLOAD_DIR
-        value: /opt/render/project/src/data/uploads
+        value: /tmp/printflow-uploads
       - key: PGSSL
         value: "false"
+      - key: PRINTFLOW_ADMIN_KEY
+        generateValue: true
+      - key: WEBAUTHN_RP_ID
+        value: printflow.onrender.com
+      - key: WEBAUTHN_ORIGIN
+        value: https://printflow.onrender.com
       - key: VITE_API_URL
         value: https://printflow.onrender.com
