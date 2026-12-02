@@ -1,7 +1,7 @@
 name: Build and package
 on: [push, pull_request]
 env:
-  VITE_API_URL: ${{ vars.VITE_API_URL || 'https://printflow.onrender.com' }}
+  VITE_API_URL: ${{ vars.VITE_API_URL || 'https://printflow-6gzw.onrender.com' }}
   VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
   VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
   VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
