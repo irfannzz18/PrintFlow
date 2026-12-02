@@ -29,16 +29,26 @@ class MainActivity : ComponentActivity() {
             setPadding(26, 40, 26, 24)
             setBackgroundColor(Color.rgb(12, 20, 15))
         }
-        root.addView(TextView(this).apply {
-            text = "PrintFlow"; textSize = 30f; setTextColor(Color.WHITE)
+        root.addView(ImageView(this).apply {
+            setImageResource(R.drawable.printflow_logo)
+            contentDescription = "PrintFlow logo"
+            layoutParams = LinearLayout.LayoutParams(76, 76)
         })
         root.addView(TextView(this).apply {
-            text = "PRINT DOCUMENTS NEAR YOU"; textSize = 12f
-            setTextColor(Color.rgb(100, 225, 150)); setPadding(0, 10, 0, 26)
+            text = "PrintFlow"
+            textSize = 30f
+            setTextColor(Color.WHITE)
+        })
+        root.addView(TextView(this).apply {
+            text = "PRINT DOCUMENTS NEAR YOU"
+            textSize = 12f
+            setTextColor(Color.rgb(100, 225, 150))
+            setPadding(0, 10, 0, 26)
         })
         status = TextView(this).apply {
             text = "Scan the QR displayed by a PrintFlow Connector."
-            textSize = 16f; setTextColor(Color.WHITE)
+            textSize = 16f
+            setTextColor(Color.WHITE)
         }
         root.addView(status)
         root.addView(Button(this).apply {
@@ -61,12 +71,14 @@ class MainActivity : ComponentActivity() {
         }
         listOf("A4", "Photo Paper", "ID Card Paper").forEach { label ->
             root.addView(Button(this).apply {
-                text = label; setOnClickListener { status.text = "Paper selected: $label" }
+                text = label
+                setOnClickListener { status.text = "Paper selected: $label" }
             })
         }
         root.addView(TextView(this).apply {
             text = "Colour / B&W is selected in print settings. UPI payment must be verified before printing."
-            setTextColor(0xFFB9C8BE.toInt()); setPadding(0, 18, 0, 0)
+            setTextColor(0xFFB9C8BE.toInt())
+            setPadding(0, 18, 0, 0)
         })
         setContentView(ScrollView(this).apply { addView(root) })
     }
