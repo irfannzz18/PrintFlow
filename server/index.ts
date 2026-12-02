@@ -106,7 +106,7 @@ app.post('/api/connector/register', async (req, res) => {
 app.get('/api/shops/:shopId', async (req, res) => {
   if (!/^[A-Z0-9-]{2,20}$/.test(req.params.shopId)) return res.status(400).json({ error: 'Invalid shop code' });
   const result = await pool.query('SELECT shop_id,display_name,available,color_available,bw_available,paper_sizes,printer_type,updated_at FROM shops WHERE shop_id=$1', [req.params.shopId]);
-  if (!result.rowCount) return res.json({ shopId: req.params.shopId, displayName: 'Print shop', available: true, colorAvailable: true, bwAvailable: true, paperSizes: ['A4','A3','A5','Legal','Photo 4×6','Photo 5×7','Aadhaar Xerox'], printerType: 'system' });
+  if (!result.rowCount) return res.sendStatus(404);
   const row = result.rows[0];
   res.json({ shopId: row.shop_id, displayName: row.display_name, available: row.available, colorAvailable: row.color_available, bwAvailable: row.bw_available, paperSizes: row.paper_sizes, printerType: row.printer_type, updatedAt: row.updated_at });
 });
