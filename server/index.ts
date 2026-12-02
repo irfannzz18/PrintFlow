@@ -93,6 +93,12 @@ app.get('/api/shops/:shopId', async (req, res) => {
   const row = result.rows[0];
   res.json({ shopId: row.shop_id, displayName: row.display_name, available: row.available, colorAvailable: row.color_available, bwAvailable: row.bw_available, paperSizes: row.paper_sizes, printerType: row.printer_type, updatedAt: row.updated_at });
 });
+app.get('/api/admin/shops', async (req, res) => {
+  const key = process.env.PRINTFLOW_ADMIN_KEY;
+  if (!key || req.get('x-admin-key') !== key) return res.sendStatus(401);
+  const result = await pool.query('SELECT shop_id,display_name,available,color_available,bw_available,paper_sizes,printer_type,printer_address,updated_at FROM shops ORDER BY updated_at DESC');
+  res.json(result.rows.map(row => ({ shopId: row.shop_id, displayName: row.display_name, available: row.available, colorAvailable: row.color_available, bwAvailable: row.bw_available, paperSizes: row.paper_sizes, printerType: row.printer_type, printerAddress: row.printer_address, updatedAt: row.updated_at })));
+});
 app.put('/api/admin/shops/:shopId', async (req, res) => {
   const key = process.env.PRINTFLOW_ADMIN_KEY;
   if (!key || req.get('x-admin-key') !== key) return res.sendStatus(401);
