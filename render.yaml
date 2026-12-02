@@ -21,8 +21,8 @@ services:
       - key: PRINTFLOW_ADMIN_KEY
         generateValue: true
       - key: WEBAUTHN_RP_ID
-        value: printflow.onrender.com
+        value: printflow-6gzw.onrender.com
       - key: WEBAUTHN_ORIGIN
-        value: https://printflow.onrender.com
+        value: https://printflow-6gzw.onrender.com
       - key: VITE_API_URL
-        value: https://printflow.onrender.com
+        value: https://printflow-6gzw.onrender.com
