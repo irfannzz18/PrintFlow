@@ -6,3 +6,27 @@
 .pf-top-actions{display:flex;align-items:center;gap:9px}.pf-location-icon{height:42px;width:42px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:var(--shadow);color:var(--text)}.pf-location-icon:disabled{opacity:.55}.pf-account-heading{align-items:center}.pf-hidden-admin{width:35px;height:35px;flex:0 0 35px;border-radius:50%;border:1px solid var(--line);background:var(--surface2);color:var(--muted);display:grid;place-items:center;opacity:.72}.pf-payment-card{align-items:center;text-align:center;gap:12px}.pf-payment-card .pf-modal-head{width:100%}.pf-payment-card>p{margin:0}.pf-payment-amount{font-size:30px;letter-spacing:-1px}.pf-payment-qr{background:#fff;border-radius:17px;padding:12px;display:grid;place-items:center}.pf-payment-card>small{max-width:360px}.pf-payment-card .pf-primary,.pf-payment-card .pf-account-link{width:100%;justify-content:center}.pf-bottom{transition:all .2s ease}
 @media(min-width:900px){.pf-app{padding-bottom:30px;padding-left:88px}.pf-top{max-width:900px}.pf-main{max-width:900px}.pf-bottom{position:fixed;left:14px;right:auto;top:50%;bottom:auto;transform:translateY(-50%);width:62px;height:auto;padding:12px 6px;grid-template-columns:1fr;gap:8px;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);background:var(--surface)}.pf-bottom button{height:56px;border-radius:14px}.pf-bottom button.active{background:var(--surface2)}}
 @media(max-width:899px){.pf-bottom{max-width:none}}
+
+/* Native-app feel: suppress browser selection/highlight except explicit copy fields. */
+html,body,#root,.pf-app,.pf-option,.pf-bottom,.pf-drawer{ -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent }
+input,textarea,select,.pf-copyable{user-select:text;-webkit-user-select:text}
+::selection{background:transparent;color:inherit}
+button:focus:not(:focus-visible){outline:none}
+.pf-drawer-scrim{position:fixed;inset:0;z-index:50;background:#0008;display:flex}
+.pf-drawer{width:min(82vw,330px);height:100%;background:var(--surface);padding:28px 18px;box-shadow:20px 0 50px #0004;display:flex;flex-direction:column;gap:8px;border-radius:0 24px 24px 0}
+.pf-drawer-profile{display:grid;gap:7px;padding:12px 8px 24px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.pf-drawer-profile .pf-avatar{margin-bottom:6px}
+.pf-drawer-profile b{font-size:18px}.pf-drawer-profile small{color:var(--muted);font-size:11px}
+.pf-drawer>button{border:0;background:var(--surface2);border-radius:12px;padding:14px;text-align:left;font-weight:700}
+.pf-admin{min-height:100dvh;background:var(--bg);color:var(--text);padding:24px max(16px,calc((100vw - 850px)/2));display:grid;align-content:start;gap:18px;font-family:inherit}
+.pf-admin>header{display:flex;justify-content:space-between;align-items:center;gap:12px}.pf-admin header small{font-size:10px;letter-spacing:1.4px;color:var(--muted);font-weight:800}.pf-admin h1{font-size:28px;margin:5px 0}.pf-admin header button,.pf-admin button{border:1px solid var(--line);background:var(--surface2);border-radius:12px;padding:11px 13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.pf-admin-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;display:grid;gap:14px;box-shadow:var(--shadow)}
+.pf-admin-card h2{margin:0}.pf-admin-card p,.pf-admin-note{font-size:12px;color:var(--muted);line-height:1.5}
+.pf-admin-card input:not([type=checkbox]),.pf-admin-card select{width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text)}
+.pf-admin-title{display:flex;align-items:center;gap:10px}.pf-admin-title h2{margin:0}
+.pf-admin-shops,.pf-admin-fields,.pf-admin-printers,.pf-admin-papers{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.pf-admin-shops button.selected{background:var(--lime);color:#111}.pf-admin-fields label,.pf-admin-printers label{display:grid;gap:6px;font-size:12px;font-weight:700}
+.pf-admin-check,.pf-admin-papers label{display:flex;align-items:center;gap:9px;font-size:12px;padding:8px 0}
+.pf-admin-printers p{grid-column:1/-1}.pf-admin-save{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.pf-admin-save>div{display:grid;justify-items:center;gap:5px}.pf-admin-save small{font-size:10px;color:var(--muted)}
+.pf-admin-save>button{background:var(--lime);color:#111;border:0}
+.pf-option:disabled{opacity:.38;filter:grayscale(1)}
