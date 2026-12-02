@@ -86,6 +86,23 @@ app.post('/api/jobs', upload.single('file'), async (req, res) => {
   }
 });
 
+app.post('/api/connector/register', async (req, res) => {
+  try {
+    const displayName = String(req.body?.displayName || 'PrintFlow Shop').slice(0, 80);
+    const printerType = ['bluetooth','network','usb','ipp','escpos','system'].includes(req.body?.printerType) ? req.body.printerType : 'system';
+    const printerAddress = typeof req.body?.printerAddress === 'string' ? req.body.printerAddress.slice(0,200) : null;
+    let shopId = '';
+    for (let attempt=0; attempt<5; attempt++) {
+      shopId = 'PF-' + crypto.randomBytes(3).toString('hex').toUpperCase();
+      const exists = await pool.query('SELECT 1 FROM shops WHERE shop_id=$1', [shopId]);
+      if (!exists.rowCount) break;
+      shopId = '';
+    }
+    if (!shopId) return res.status(503).json({error:'Could not allocate a unique shop QR. Retry.'});
+    await pool.query('INSERT INTO shops(shop_id,display_name,printer_type,printer_address) VALUES($1,$2,$3,$4)', [shopId,displayName,printerType,printerAddress]);
+    res.status(201).json({shopId,displayName,printerType});
+  } catch (error) { res.status(500).json({error:error instanceof Error?error.message:'Shop registration failed'}); }
+});
 app.get('/api/shops/:shopId', async (req, res) => {
   if (!/^[A-Z0-9-]{2,20}$/.test(req.params.shopId)) return res.status(400).json({ error: 'Invalid shop code' });
   const result = await pool.query('SELECT shop_id,display_name,available,color_available,bw_available,paper_sizes,printer_type,updated_at FROM shops WHERE shop_id=$1', [req.params.shopId]);
