@@ -46,19 +46,33 @@ class MainActivity : Activity() {
     }
 
     private fun screen() {
-        val root = LinearLayout(this).apply { orientation = 1; setPadding(22,24,22,20); setBackgroundColor(0xFF0C140F.toInt()) }
-        root.addView(ImageView(this).apply { setImageResource(R.drawable.printflow_logo); contentDescription = "PrintFlow logo"; layoutParams = LinearLayout.LayoutParams(60,60) })
-        root.addView(TextView(this).apply { text = "PrintFlow Connector"; textSize = 25f; setTextColor(-1) })
-        root.addView(TextView(this).apply { text = "BLUETOOTH PRINTERS"; textSize = 12f; setTextColor(0xFFC4F53A.toInt()); setPadding(0,20,0,8) })
-        status = TextView(this).apply { text = "Find nearby Bluetooth printers."; setTextColor(0xFFCAD4CC.toInt()); textSize = 14f }
-        root.addView(status)
-        root.addView(Button(this).apply { text = "Find Bluetooth devices"; setOnClickListener { discover() } })
+        val root = LinearLayout(this).apply { orientation = 1; setPadding(22,24,22,28); setBackgroundColor(0xFFF5F6F0.toInt()) }
+        val header = LinearLayout(this).apply { orientation = 0; gravity = Gravity.CENTER_VERTICAL }
+        header.addView(ImageView(this).apply { setImageResource(R.drawable.printflow_logo); layoutParams = LinearLayout.LayoutParams(62,62) })
+        val brand = LinearLayout(this).apply { orientation = 1; setPadding(12,0,0,0) }
+        brand.addView(TextView(this).apply { text = "PrintFlow Connector"; textSize = 21f; setTextColor(0xFF151A12.toInt()); typeface = android.graphics.Typeface.DEFAULT_BOLD })
+        brand.addView(TextView(this).apply { text = "S H O P   P R I N T E R   L I N K"; textSize = 10f; setTextColor(0xFF73796D.toInt()) })
+        header.addView(brand, LinearLayout.LayoutParams(0,-2,1f))
+        header.addView(TextView(this).apply { text = "●  ONLINE"; textSize = 11f; setTextColor(0xFF75A91B.toInt()); typeface = android.graphics.Typeface.DEFAULT_BOLD })
+        root.addView(header)
+        val hero = LinearLayout(this).apply { orientation = 1; setPadding(24,24,24,22); background = GradientDrawable().apply { setColor(0xFF151A10.toInt()); cornerRadius = 30f } }
+        hero.addView(TextView(this).apply { text = "P R I N T E R   C O N N E C T O R"; textSize = 10f; setTextColor(0xFF9CA48F.toInt()) })
+        hero.addView(TextView(this).apply { text = "Connect once.\nReceive print jobs."; textSize = 31f; setTextColor(0xFFF7FBEF.toInt()); typeface = android.graphics.Typeface.DEFAULT_BOLD; setPadding(0,18,0,10) })
+        hero.addView(TextView(this).apply { text = "Connect the shop printer, display its unique QR code, and receive customer files through the internet."; textSize = 14f; setTextColor(0xFFC5CBBB.toInt()); setPadding(0,0,0,18) })
+        hero.addView(Button(this).apply { text = "⌁   Connect printer"; isAllCaps = false; textSize = 17f; setTextColor(0xFF10140D.toInt()); background = GradientDrawable().apply { setColor(0xFFC4F53A.toInt()); cornerRadius = 18f }; setOnClickListener { discover() } })
+        status = TextView(this).apply { text = "Select Connect printer to find nearby devices."; textSize = 11f; setTextColor(0xFFD0D6C8.toInt()); setPadding(0,12,0,0) }
+        hero.addView(status)
+        root.addView(hero, LinearLayout.LayoutParams(-1,-2).apply { topMargin = 22; bottomMargin = 18 })
+        val scanTitle = TextView(this).apply { text = "AVAILABLE PRINTERS"; textSize = 10f; letterSpacing = .18f; setTextColor(0xFF777D72.toInt()); setPadding(4,4,4,8) }
+        root.addView(scanTitle)
         deviceList = LinearLayout(this).apply { orientation = 1 }
         root.addView(deviceList)
-        root.addView(TextView(this).apply { text = "CONNECTED PRINTERS"; textSize = 12f; setTextColor(0xFFC4F53A.toInt()); setPadding(0,22,0,8) })
+        val queueTitle = TextView(this).apply { text = "CONNECTED PRINTERS"; textSize = 10f; letterSpacing = .18f; setTextColor(0xFF777D72.toInt()); setPadding(4,18,4,8) }
+        root.addView(queueTitle)
         connectedList = LinearLayout(this).apply { orientation = 1 }
         root.addView(connectedList)
-        setContentView(ScrollView(this).apply { addView(root) })
+        root.addView(TextView(this).apply { text = "⌂   Home"; textSize = 12f; gravity = Gravity.CENTER; setTextColor(0xFF78A91B.toInt()); setPadding(0,22,0,8) })
+        setContentView(ScrollView(this).apply { isFillViewport = true; addView(root) })
         renderConnected()
     }
 
