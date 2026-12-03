@@ -137,7 +137,7 @@ class MainActivity : ComponentActivity() {
                     out.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + n + "\"\r\n\r\n" + v + "\r\n").toByteArray())
                 }
                 field("job", JSONObject().put("id",id).put("token",token).put("shopId",shop).put("fileName",fileName)
-                    .put("paper",paper).put("color",colour).put("sides",side).put("copies",1).put("price",0)
+                    .put("paper",paper).put("color",colour).put("sides",side).put("copies",1).put("price",(if(colour == "color") 10 else 2) * (if(side == "duplex") 2 else 1))
                     .put("paymentMethod",if(cash) "cash" else "upi").toString())
                 out.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"" + fileName.replace("\"","_") + "\"\r\nContent-Type: " + mime + "\r\n\r\n").toByteArray())
                 contentResolver.openInputStream(selected)?.use { it.copyTo(out) } ?: throw Exception("Cannot read selected file")
