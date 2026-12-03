@@ -110,7 +110,7 @@ class MainActivity : Activity() {
                 socket.connect()
                 sockets[device.address] = socket
                 val shop = registerShop(device)
-                if (shop.isNotBlank()) shopIds[device.address] = shop
+                if (shop.isNotBlank()) { shopIds[device.address] = shop; loadHistory(device.address, shop) }
                 runOnUiThread { status.text = "Connected: " + (device.name ?: device.address); renderDevices(); renderConnected() }
             } catch (e: Exception) {
                 try { socket?.close() } catch (_: Exception) {}
@@ -131,6 +131,26 @@ class MainActivity : Activity() {
             conn.outputStream.use { it.write(body.toByteArray()) }
             if (conn.responseCode !in 200..299) "" else JSONObject(conn.inputStream.bufferedReader().use { it.readText() }).optString("shopId")
         } catch (_: Exception) { "" } finally { conn?.disconnect() }
+    }
+
+    private fun loadHistory(address: String, shop: String) {
+        var conn: HttpURLConnection? = null
+        try {
+            conn = (URL(api + "/api/shops/" + shop + "/jobs").openConnection() as HttpURLConnection).apply {
+                connectTimeout = 12000; readTimeout = 12000
+            }
+            if (conn.responseCode in 200..299) {
+                val rows = org.json.JSONArray(conn.inputStream.bufferedReader().use { it.readText() })
+                val lines = ArrayList<String>()
+                for (i in 0 until rows.length()) {
+                    val job = rows.getJSONObject(i)
+                    lines.add(job.optString("fileName", "Print job") + " · " + job.optString("status", "queued"))
+                }
+                prefs.edit().putString(address, lines.joinToString("\\n")).apply()
+                runOnUiThread { renderConnected() }
+            }
+        } catch (_: Exception) {
+        } finally { conn?.disconnect() }
     }
 
     private fun qrBitmap(value: String): Bitmap? = try {
