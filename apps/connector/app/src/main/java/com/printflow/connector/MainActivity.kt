@@ -6,6 +6,7 @@ import android.bluetooth.*
 import android.content.*
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
@@ -128,7 +129,7 @@ class MainActivity : Activity() {
                 runOnUiThread { status.text = "Connected: " + (device.name ?: device.address); renderDevices(); renderConnected() }
             } catch (e: Exception) {
                 try { socket?.close() } catch (_: Exception) {}
-                runOnUiThread { status.text = "Connection failed. This printer may need BLE or its manufacturer's protocol." }
+                runOnUiThread { status.text = "Could not connect. Check that the printer is powered on and supports Bluetooth printing." }
             }
         }.start()
     }
@@ -177,29 +178,27 @@ class MainActivity : Activity() {
     private fun renderConnected() {
         connectedList.removeAllViews()
         if (sockets.isEmpty()) {
-            connectedList.addView(TextView(this).apply { text = "No connected printers yet."; setTextColor(0xFFCAD4CC.toInt()) })
+            connectedList.addView(TextView(this).apply { text = "No printer connected yet."; textSize = 13f; setTextColor(0xFF73796D.toInt()); setPadding(4,12,4,12) })
             return
         }
         sockets.keys.toList().forEach { address ->
             val d = devices[address]
             val shop = shopIds[address] ?: ""
-            val card = LinearLayout(this).apply { orientation = 1; setPadding(14,14,14,14); setBackgroundColor(0xFF1B271F.toInt()) }
-            card.addView(TextView(this).apply { text = d?.name ?: "Bluetooth printer"; textSize = 18f; setTextColor(-1) })
-            card.addView(TextView(this).apply { text = address + " · Connected"; textSize = 12f; setTextColor(0xFFC4F53A.toInt()) })
-            if (shop.isNotBlank()) {
-                card.addView(TextView(this).apply { text = "Customer QR · " + shop; setTextColor(-1); setPadding(0,10,0,4) })
-                qrBitmap(api + "/?shop=" + shop)?.let { bitmap -> card.addView(ImageView(this).apply { setImageBitmap(bitmap); layoutParams = LinearLayout.LayoutParams(220,220).apply { gravity = Gravity.CENTER } }) }
-            } else card.addView(TextView(this).apply { text = "QR registration failed. Reconnect when internet is available."; setTextColor(0xFFFFCC80.toInt()) })
-            card.addView(TextView(this).apply { text = "History for this printer"; setTextColor(-1); setPadding(0,8,0,4) })
-            card.addView(TextView(this).apply { text = prefs.getString(address,"")?.ifBlank { "No completed print jobs recorded yet." } ?: "No completed print jobs recorded yet."; setTextColor(0xFFCAD4CC.toInt()) })
-            card.addView(Button(this).apply {
-                text = "Disconnect"
-                setOnClickListener {
-                    Thread { try { sockets.remove(address)?.close() } catch (_: Exception) {}
-                        runOnUiThread { status.text = "Disconnected " + address; renderConnected(); renderDevices() }
-                    }.start()
-                }
-            })
+            val card = LinearLayout(this).apply { orientation = 1; setPadding(18,18,18,18); background = GradientDrawable().apply { setColor(0xFFFFFFFF.toInt()); cornerRadius = 24f; setStroke(1,0xFFE5E8E0.toInt()) } }
+            val row = LinearLayout(this).apply { orientation = 0; gravity = Gravity.CENTER_VERTICAL }
+            row.addView(TextView(this).apply { text = "●  " + (d?.name ?: "Shop printer"); textSize = 16f; setTextColor(0xFF151A12.toInt()); typeface = android.graphics.Typeface.DEFAULT_BOLD }, LinearLayout.LayoutParams(0,-2,1f))
+            row.addView(Button(this).apply { text = "Disconnect"; isAllCaps = false; textSize = 11f; setOnClickListener {
+                Thread { try { sockets.remove(address)?.close() } catch (_: Exception) {}
+                    runOnUiThread { status.text = "Printer disconnected."; renderConnected(); renderDevices() }
+                }.start()
+            } })
+            card.addView(row)
+            card.addView(TextView(this).apply { text = shop.ifBlank { address }; textSize = 12f; setTextColor(0xFF78A51B.toInt()); setPadding(0,6,0,8) })
+            if (shop.isNotBlank()) qrBitmap(api + "/?shop=" + shop)?.let { bitmap ->
+                card.addView(ImageView(this).apply { setImageBitmap(bitmap); setPadding(10,10,10,10); background = GradientDrawable().apply { setColor(-1); cornerRadius = 16f }; layoutParams = LinearLayout.LayoutParams(220,220).apply { gravity = Gravity.CENTER; topMargin = 8; bottomMargin = 8 } })
+            }
+            card.addView(TextView(this).apply { text = "PRINT HISTORY"; textSize = 10f; letterSpacing = .16f; setTextColor(0xFF777D72.toInt()); setPadding(0,8,0,4) })
+            card.addView(TextView(this).apply { text = prefs.getString(address,"")?.ifBlank { "No print jobs yet." } ?: "No print jobs yet."; textSize = 12f; setTextColor(0xFF353B31.toInt()) })
             connectedList.addView(card, LinearLayout.LayoutParams(-1,-2).apply { bottomMargin = 14 })
         }
     }
