@@ -56,7 +56,7 @@ const upload = multer({
     destination: dir,
     filename: (_req, _file, cb) => cb(null, crypto.randomUUID())
   }),
-  limits: { fileSize: 100 * 1024 * 1024 },
+  // Disk-backed streaming upload. No application-level fixed file-size cap; actual capacity is bounded by host storage and request timeouts.
   // Accept any file type so customers can send documents, photos, videos, audio and archives.
   // Physical printing remains dependent on the connected printer and file format support.
 });
