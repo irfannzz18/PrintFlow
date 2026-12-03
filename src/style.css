@@ -56,3 +56,7 @@ button:focus:not(:focus-visible){outline:none}
 .pf-bottom{grid-template-columns:1fr!important;justify-items:center}
 .pf-bottom button{width:100%;max-width:180px;justify-self:center}
 @media(min-width:900px){.pf-bottom{grid-template-columns:1fr!important}}
+
+.pf-connector-state{flex-wrap:wrap}
+.pf-connector-disconnect{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d9dfd4;border-radius:11px;background:#f5f6f2;color:#20251c;padding:9px 13px;font-size:11px;font-weight:850}
+:root[data-theme=dark] .pf-connector-disconnect{background:#242b21;border-color:#414b3c;color:#f4f7ee}
