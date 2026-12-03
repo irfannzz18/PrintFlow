@@ -104,10 +104,10 @@ class MainActivity : Activity() {
     private fun renderDevices() {
         runOnUiThread {
             deviceList.removeAllViews()
-            if (devices.isEmpty()) deviceList.addView(TextView(this).apply { text = "No devices found."; setTextColor(-1) })
+            if (devices.isEmpty()) deviceList.addView(TextView(this).apply { text = "No nearby devices yet. Turn on Bluetooth and tap Connect printer to scan."; textSize = 13f; setTextColor(0xFF73796D.toInt()); setPadding(8,12,8,12) })
             devices.values.forEach { d ->
-                val row = LinearLayout(this).apply { orientation = 0; gravity = Gravity.CENTER_VERTICAL }
-                row.addView(TextView(this).apply { text = (d.name ?: "Bluetooth device") + "\n" + d.address; setTextColor(-1) }, LinearLayout.LayoutParams(0,-2,1f))
+                val row = LinearLayout(this).apply { orientation = 0; gravity = Gravity.CENTER_VERTICAL; setPadding(12,8,10,8); background = GradientDrawable().apply { setColor(0xFFFFFFFF.toInt()); cornerRadius = 16f; setStroke(1,0xFFE5E8E0.toInt()) } }
+                row.addView(TextView(this).apply { text = (d.name ?: "Bluetooth device") + "\n" + d.address; textSize = 14f; setTextColor(0xFF151A12.toInt()); setPadding(14,12,8,12) }, LinearLayout.LayoutParams(0,-2,1f))
                 row.addView(Button(this).apply { text = if (sockets.containsKey(d.address)) "Connected" else "Connect"; isEnabled = !sockets.containsKey(d.address); setOnClickListener { connect(d) } })
                 deviceList.addView(row)
             }
