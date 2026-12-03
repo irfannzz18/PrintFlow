@@ -56,8 +56,9 @@ const upload = multer({
     destination: dir,
     filename: (_req, _file, cb) => cb(null, crypto.randomUUID())
   }),
-  limits: { fileSize: 25 * 1024 * 1024 },
-  fileFilter: (_req, file, cb) => cb(null, ['application/pdf', 'image/png', 'image/jpeg'].includes(file.mimetype))
+  limits: { fileSize: 100 * 1024 * 1024 },
+  // Accept any file type so customers can send documents, photos, videos, audio and archives.
+  // Physical printing remains dependent on the connected printer and file format support.
 });
 app.use(cors());
 app.use(express.json({ limit: '1mb' }));
@@ -67,7 +68,7 @@ app.get('/api/health', async (_req, res) => {
 });
 
 app.post('/api/jobs', upload.single('file'), async (req, res) => {
-  if (!req.file) return res.status(400).json({ error: 'Valid PDF or image required' });
+  if (!req.file) return res.status(400).json({ error: 'Select a file to share' });
   try {
     const p = JSON.parse(String(req.body.job));
     if (!p.id || !p.shopId || !p.token || !Number.isFinite(p.price) || p.price < 0) throw new Error('Invalid job');
