@@ -73,7 +73,7 @@ class MainActivity : ComponentActivity() {
         }, LinearLayout.LayoutParams(-1,-2).apply { topMargin = 10 })
     }
     private fun home() {
-        panel("Your documents.\\nReady when you are.", "Choose a print option, customize your paper and collect it nearby.")
+        panel("Your documents.\nReady when you are.", "Choose a print option, customize your paper and collect it nearby.")
         status.text = if (shop.isBlank()) "Scan the QR at your print shop to get started." else "✓  Connected to shop  " + shop
         val hero = LinearLayout(this).apply { orientation = 1; setPadding(18,18,18,18); background = GradientDrawable().apply { setColor(0xFF151C11.toInt()); cornerRadius = 24f } }
         hero.addView(TextView(this).apply { text = "P R I N T   M A D E   S I M P L E"; textSize = 10f; setTextColor(0xFFC4F53A.toInt()) })
@@ -81,7 +81,7 @@ class MainActivity : ComponentActivity() {
         hero.addView(TextView(this).apply { text = "Your selected printer and available services will load automatically."; textSize = 12f; setTextColor(0xFFBBC4B5.toInt()) })
         root.addView(hero)
         button(if(shop.isBlank()) "▣   Scan shop QR" else "✓   Shop connected · " + shop) {
-            scanner.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setPrompt("Scan the PrintFlow shop QR").setBeepEnabled(false).setOrientationLocked(false))
+            scanner.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setPrompt("Scan the PrintFlow shop QR").setBeepEnabled(false).setOrientationLocked(true))
         }
         if (shop.isNotBlank()) {
             root.addView(TextView(this).apply { text = "QUICK START"; textSize = 10f; letterSpacing = .18f; setTextColor(0xFFB5C0AE.toInt()); setPadding(0,22,0,4) })
@@ -89,11 +89,11 @@ class MainActivity : ComponentActivity() {
             optionsGrid()
             root.addView(TextView(this).apply { text = "✓   Connected to shop   " + shop; textSize = 12f; setTextColor(0xFFD8F78A.toInt()); setPadding(14,14,14,14); background = GradientDrawable().apply { setColor(0xFF293718.toInt()); cornerRadius = 15f } })
         }
-        root.addView(TextView(this).apply { text = "⌂\\nHome"; gravity = android.view.Gravity.CENTER; textSize = 12f; setTextColor(0xFFC4F53A.toInt()); setPadding(0,28,0,12) })
+        root.addView(TextView(this).apply { text = "⌂\nHome"; gravity = android.view.Gravity.CENTER; textSize = 12f; setTextColor(0xFFC4F53A.toInt()); setPadding(0,28,0,12) })
     }
     private fun optionsGrid() {
         val grid = GridLayout(this).apply { columnCount = 2 }
-        listOf("1\\nSingle side" to "single", "2\\nFront & back" to "duplex", "3\\nBlack & white" to "bw", "4\\nFull colour" to "color").forEach { pair ->
+        listOf("1\nSingle side" to "single", "2\nFront & back" to "duplex", "3\nBlack & white" to "bw", "4\nFull colour" to "color").forEach { pair ->
             val card = TextView(this).apply {
                 text = pair.first; textSize = 16f; gravity = android.view.Gravity.CENTER; typeface = android.graphics.Typeface.DEFAULT_BOLD
                 setTextColor(-1); setPadding(12,30,12,30)
