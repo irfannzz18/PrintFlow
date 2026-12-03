@@ -98,7 +98,8 @@ class MainActivity : Activity() {
             renderDevices()
             if (bt.isDiscovering) bt.cancelDiscovery()
             try { unregisterReceiver(receiver) } catch (_: Exception) {}
-            registerReceiver(receiver, IntentFilter(BluetoothDevice.ACTION_FOUND))
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, IntentFilter(BluetoothDevice.ACTION_FOUND), Context.RECEIVER_NOT_EXPORTED)
+            else registerReceiver(receiver, IntentFilter(BluetoothDevice.ACTION_FOUND))
             val leScanner = bt.bluetoothLeScanner
             if (leScanner != null) {
                 leCallback?.let { try { leScanner.stopScan(it) } catch (_: Exception) {} }
@@ -112,7 +113,7 @@ class MainActivity : Activity() {
                         renderDevices()
                     }
                 }
-                leScanner.startScan(leCallback)
+                leCallback?.let { leScanner.startScan(it) }
             }
             if (bt.startDiscovery()) status.text = "Scanning nearby Bluetooth devices…"
             else status.text = "Showing paired devices and BLE scan results."
