@@ -3,6 +3,8 @@ package com.printflow.connector
 import android.Manifest
 import android.app.Activity
 import android.bluetooth.*
+import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanResult
 import android.content.*
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -28,6 +30,7 @@ class MainActivity : Activity() {
     private lateinit var deviceList: LinearLayout
     private lateinit var connectedList: LinearLayout
     private lateinit var status: TextView
+    private var leCallback: ScanCallback? = null
     private val spp = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
     private val prefs by lazy { getSharedPreferences("printer_job_history", MODE_PRIVATE) }
     private val receiver = object : BroadcastReceiver() {
@@ -96,8 +99,23 @@ class MainActivity : Activity() {
             if (bt.isDiscovering) bt.cancelDiscovery()
             try { unregisterReceiver(receiver) } catch (_: Exception) {}
             registerReceiver(receiver, IntentFilter(BluetoothDevice.ACTION_FOUND))
-            if (bt.startDiscovery()) status.text = "Scanning nearby devices…"
-            else status.text = "Showing paired devices. Check Bluetooth is enabled to scan."
+            val leScanner = bt.bluetoothLeScanner
+            if (leScanner != null) {
+                leCallback?.let { try { leScanner.stopScan(it) } catch (_: Exception) {} }
+                leCallback = object : ScanCallback() {
+                    override fun onScanResult(callbackType: Int, result: ScanResult) {
+                        val found = result.device
+                        if (found != null) { devices[found.address] = found; renderDevices() }
+                    }
+                    override fun onBatchScanResults(results: MutableList<ScanResult>) {
+                        results.forEach { result -> result.device?.let { devices[it.address] = it } }
+                        renderDevices()
+                    }
+                }
+                leScanner.startScan(leCallback)
+            }
+            if (bt.startDiscovery()) status.text = "Scanning nearby Bluetooth devices…"
+            else status.text = "Showing paired devices and BLE scan results."
         } catch (e: Exception) { status.text = "Bluetooth permission or adapter issue: " + (e.message ?: "") }
     }
 
@@ -205,6 +223,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         try { if (adapter?.isDiscovering == true) adapter?.cancelDiscovery() } catch (_: Exception) {}
+        try { leCallback?.let { adapter?.bluetoothLeScanner?.stopScan(it) } } catch (_: Exception) {}
         try { unregisterReceiver(receiver) } catch (_: Exception) {}
         super.onDestroy()
     }
