@@ -60,3 +60,5 @@ button:focus:not(:focus-visible){outline:none}
 .pf-connector-state{flex-wrap:wrap}
 .pf-connector-disconnect{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d9dfd4;border-radius:11px;background:#f5f6f2;color:#20251c;padding:9px 13px;font-size:11px;font-weight:850}
 :root[data-theme=dark] .pf-connector-disconnect{background:#242b21;border-color:#414b3c;color:#f4f7ee}
+
+.pf-shop-disconnect{margin-left:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);padding:7px 10px;font-size:10px;font-weight:800;white-space:nowrap}
