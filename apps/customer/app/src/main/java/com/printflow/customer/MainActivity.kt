@@ -134,7 +134,10 @@ class MainActivity : ComponentActivity() {
             content.addView(scanCard, LinearLayout.LayoutParams(-1,-2).apply { topMargin = 14 })
         }
         if (shop.isNotBlank()) {
-            content.addView(TextView(this).apply { text = "✓   Connected to shop   " + shop; textSize = 12f; setTextColor(0xFFE0F69B.toInt()); setPadding(16,15,16,15); background = GradientDrawable().apply { setColor(0xFF293718.toInt()); cornerRadius = 16f } }, LinearLayout.LayoutParams(-1,-2).apply { topMargin=18 })
+            val connectedRow = LinearLayout(this).apply { orientation = 0; gravity = android.view.Gravity.CENTER_VERTICAL; setPadding(14,10,10,10); background = GradientDrawable().apply { setColor(0xFF293718.toInt()); cornerRadius = 16f } }
+            connectedRow.addView(TextView(this).apply { text = "✓  Connected to " + shop; textSize = 12f; setTextColor(0xFFE0F69B.toInt()) }, LinearLayout.LayoutParams(0,-2,1f))
+            connectedRow.addView(Button(this).apply { text = "Disconnect"; isAllCaps = false; textSize = 11f; setOnClickListener { shop = ""; home() } })
+            content.addView(connectedRow, LinearLayout.LayoutParams(-1,-2).apply { topMargin=18 })
         } else {
             content.addView(TextView(this).apply { text = "Scan a shop QR to connect and view its available services."; textSize = 12f; setTextColor(muted); setPadding(14,12,14,12) })
         }
