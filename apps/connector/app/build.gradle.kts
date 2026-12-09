@@ -17,5 +17,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
+    // WindowCompat is provided by AndroidX Core KTX.
+    implementation("androidx.core:core-ktx:1.15.0")
     implementation("com.google.zxing:core:3.5.3")
 }
