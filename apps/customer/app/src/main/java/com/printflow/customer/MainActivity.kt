@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.widget.*
 import androidx.activity.ComponentActivity
+import androidx.core.view.WindowCompat
 import androidx.activity.result.contract.ActivityResultContracts
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
@@ -111,7 +112,7 @@ class MainActivity : ComponentActivity() {
         content.addView(TextView(this).apply { text = "Q U I C K   S T A R T"; textSize = 10f; letterSpacing = .2f; setTextColor(muted); setPadding(0,28,0,8) })
         content.addView(TextView(this).apply { text = "What do you need?"; textSize = 25f; setTextColor(fg); typeface = android.graphics.Typeface.DEFAULT_BOLD; setPadding(0,0,0,14) })
         val grid = GridLayout(this).apply { columnCount = 2 }
-        val choices = listOf("1" to "Front", "2" to "Front & back", "3" to "B&W", "4" to "Colour")
+        val choices = listOf("1" to "Single side", "2" to "Front & back", "3" to "Black & white", "4" to "Full colour")
         choices.forEachIndexed { index, choice ->
             val tile = LinearLayout(this).apply {
                 orientation = 1; setPadding(16,18,14,16)
@@ -148,6 +149,10 @@ class MainActivity : ComponentActivity() {
         content.addView(TextView(this).apply { text = "⌂\nHome"; gravity = android.view.Gravity.CENTER; textSize = 12f; setTextColor(0xFFC4F53A.toInt()); setPadding(0,12,0,16) })
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1,0,1f))
+        val bottomNav = LinearLayout(this).apply { orientation = 1; gravity = android.view.Gravity.CENTER; setPadding(0,8,0,6); background = GradientDrawable().apply { setColor(if(lightTheme) 0xFFF0F2EA.toInt() else 0xFF171C14.toInt()) } }
+        bottomNav.addView(TextView(this).apply { text = "⌂"; textSize = 23f; gravity = android.view.Gravity.CENTER; setTextColor(0xFFC4F53A.toInt()) })
+        bottomNav.addView(TextView(this).apply { text = "Home"; textSize = 12f; gravity = android.view.Gravity.CENTER; setTextColor(fg); typeface = android.graphics.Typeface.DEFAULT_BOLD })
+        root.addView(bottomNav, LinearLayout.LayoutParams(-1,62))
         setContentView(root)
     }
 
@@ -234,5 +239,5 @@ class MainActivity : ComponentActivity() {
             } finally { conn?.disconnect() }
         }.start()
     }
-    override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); home() }
+    override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); WindowCompat.setDecorFitsSystemWindows(window, true); window.statusBarColor = 0xFF080B08.toInt(); window.navigationBarColor = 0xFF080B08.toInt(); window.decorView.systemUiVisibility = 0; home() }
 }
