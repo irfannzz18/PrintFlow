@@ -216,8 +216,11 @@ class MainActivity : Activity() {
             if (shop.isNotBlank()) qrBitmap(api + "/?shop=" + shop)?.let { bitmap ->
                 card.addView(ImageView(this).apply { setImageBitmap(bitmap); setPadding(10,10,10,10); background = GradientDrawable().apply { setColor(-1); cornerRadius = 16f }; layoutParams = LinearLayout.LayoutParams(220,220).apply { gravity = Gravity.CENTER; topMargin = 8; bottomMargin = 8 } })
             }
-            card.addView(TextView(this).apply { text = "PRINT HISTORY"; textSize = 10f; letterSpacing = .16f; setTextColor(0xFF777D72.toInt()); setPadding(0,8,0,4) })
-            card.addView(TextView(this).apply { text = prefs.getString(address,"")?.ifBlank { "No print jobs yet." } ?: "No print jobs yet."; textSize = 12f; setTextColor(0xFF353B31.toInt()) })
+            val historyHeader = LinearLayout(this).apply { orientation = 0; gravity = Gravity.CENTER_VERTICAL }
+            historyHeader.addView(TextView(this).apply { text = "PRINT HISTORY"; textSize = 10f; letterSpacing = .16f; setTextColor(0xFF777D72.toInt()) }, LinearLayout.LayoutParams(0,-2,1f))
+            historyHeader.addView(Button(this).apply { text = "Refresh"; isAllCaps = false; textSize = 11f; setOnClickListener { if (shop.isNotBlank()) Thread { loadHistory(address, shop) }.start() } })
+            card.addView(historyHeader)
+            card.addView(TextView(this).apply { text = prefs.getString(address,"")?.ifBlank { "No print jobs yet." } ?: "No print jobs yet."; textSize = 12f; setTextColor(0xFF353B31.toInt()); setPadding(0,6,0,2) })
             connectedList.addView(card, LinearLayout.LayoutParams(-1,-2).apply { bottomMargin = 14 })
         }
     }
