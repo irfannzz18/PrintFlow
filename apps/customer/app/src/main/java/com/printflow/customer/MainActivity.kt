@@ -111,7 +111,7 @@ class MainActivity : ComponentActivity() {
         content.addView(TextView(this).apply { text = "Q U I C K   S T A R T"; textSize = 10f; letterSpacing = .2f; setTextColor(muted); setPadding(0,28,0,8) })
         content.addView(TextView(this).apply { text = "What do you need?"; textSize = 25f; setTextColor(fg); typeface = android.graphics.Typeface.DEFAULT_BOLD; setPadding(0,0,0,14) })
         val grid = GridLayout(this).apply { columnCount = 2 }
-        val choices = listOf("1" to "Single side", "2" to "Front & back", "3" to "Black & white", "4" to "Full colour")
+        val choices = listOf("1" to "Front", "2" to "Front & back", "3" to "B&W", "4" to "Colour")
         choices.forEachIndexed { index, choice ->
             val tile = LinearLayout(this).apply {
                 orientation = 1; setPadding(16,18,14,16)
@@ -125,7 +125,14 @@ class MainActivity : ComponentActivity() {
             tile.addView(TextView(this).apply { text = choice.second; textSize = 15f; setTextColor(fg); typeface = android.graphics.Typeface.DEFAULT_BOLD; setPadding(0,14,0,0) })
             grid.addView(tile, GridLayout.LayoutParams().apply { width=0; height=142; columnSpec=GridLayout.spec(GridLayout.UNDEFINED,1f); setMargins(5,5,5,5) })
         }
-        content.addView(grid)
+        if (shop.isNotBlank()) content.addView(grid) else {
+            val scanCard = LinearLayout(this).apply { orientation = 1; setPadding(20,22,20,22); background = GradientDrawable().apply { setColor(if(lightTheme) 0xFFFFFFFF.toInt() else 0xFF1B2019.toInt()); cornerRadius = 24f; setStroke(1,if(lightTheme) 0xFFE1E5DA.toInt() else 0xFF343A30.toInt()) } }
+            scanCard.addView(TextView(this).apply { text = "CONNECT TO A PRINTER SHOP"; textSize = 10f; letterSpacing = .16f; setTextColor(0xFFC4F53A.toInt()) })
+            scanCard.addView(TextView(this).apply { text = "Scan the shop QR first"; textSize = 21f; setTextColor(fg); typeface = android.graphics.Typeface.DEFAULT_BOLD; setPadding(0,10,0,8) })
+            scanCard.addView(TextView(this).apply { text = "The shop’s connected printer, available print options and job history will appear after scanning."; textSize = 13f; setTextColor(muted) })
+            scanCard.setOnClickListener { scanner.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setPrompt("Scan the PrintFlow shop QR").setBeepEnabled(false).setOrientationLocked(true)) }
+            content.addView(scanCard, LinearLayout.LayoutParams(-1,-2).apply { topMargin = 14 })
+        }
         if (shop.isNotBlank()) {
             content.addView(TextView(this).apply { text = "✓   Connected to shop   " + shop; textSize = 12f; setTextColor(0xFFE0F69B.toInt()); setPadding(16,15,16,15); background = GradientDrawable().apply { setColor(0xFF293718.toInt()); cornerRadius = 16f } }, LinearLayout.LayoutParams(-1,-2).apply { topMargin=18 })
         } else {
