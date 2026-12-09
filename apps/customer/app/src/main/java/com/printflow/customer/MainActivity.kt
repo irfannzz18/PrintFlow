@@ -72,25 +72,75 @@ class MainActivity : ComponentActivity() {
             setPadding(14,12,14,12); setOnClickListener { click() }
         }, LinearLayout.LayoutParams(-1,-2).apply { topMargin = 10 })
     }
+    private var lightTheme = false
     private fun home() {
-        panel("Your documents.\nReady when you are.", "Choose a print option, customize your paper and collect it nearby.")
-        status.text = if (shop.isBlank()) "Scan the QR at your print shop to get started." else "✓  Connected to shop  " + shop
-        val hero = LinearLayout(this).apply { orientation = 1; setPadding(18,18,18,18); background = GradientDrawable().apply { setColor(0xFF151C11.toInt()); cornerRadius = 24f } }
-        hero.addView(TextView(this).apply { text = "P R I N T   M A D E   S I M P L E"; textSize = 10f; setTextColor(0xFFC4F53A.toInt()) })
-        hero.addView(TextView(this).apply { text = "Scan your shop QR to begin"; textSize = 18f; setTextColor(-1); typeface = android.graphics.Typeface.DEFAULT_BOLD; setPadding(0,10,0,4) })
-        hero.addView(TextView(this).apply { text = "Your selected printer and available services will load automatically."; textSize = 12f; setTextColor(0xFFBBC4B5.toInt()) })
-        root.addView(hero)
-        button(if(shop.isBlank()) "▣   Scan shop QR" else "✓   Shop connected · " + shop) {
+        val bg = if (lightTheme) 0xFFF4F5EF.toInt() else 0xFF080B08.toInt()
+        val fg = if (lightTheme) 0xFF171B14.toInt() else Color.WHITE
+        val muted = if (lightTheme) 0xFF697064.toInt() else 0xFFB7C0B1.toInt()
+        root = LinearLayout(this).apply { orientation = 1; setPadding(18,18,18,18); setBackgroundColor(bg) }
+        val scroll = ScrollView(this).apply { isFillViewport = true }
+        val content = LinearLayout(this).apply { orientation = 1 }
+        val header = LinearLayout(this).apply { orientation = 0; gravity = android.view.Gravity.CENTER_VERTICAL }
+        header.addView(ImageView(this).apply { setImageResource(R.drawable.printflow_logo); layoutParams = LinearLayout.LayoutParams(64,64) })
+        val name = LinearLayout(this).apply { orientation = 1; setPadding(12,0,0,0) }
+        name.addView(TextView(this).apply { text = "PrintFlow"; textSize = 22f; setTextColor(fg); typeface = android.graphics.Typeface.DEFAULT_BOLD })
+        name.addView(TextView(this).apply { text = "SMART PRINTING, NEAR YOU"; textSize = 9f; letterSpacing = .15f; setTextColor(muted) })
+        header.addView(name, LinearLayout.LayoutParams(0,-2,1f))
+        fun roundAction(label: String, action: () -> Unit) = TextView(this).apply {
+            text = label; textSize = 21f; gravity = android.view.Gravity.CENTER; setTextColor(fg)
+            background = GradientDrawable().apply { setColor(if(lightTheme) 0xFFE8EAE2.toInt() else 0xFF1C2119.toInt()); shape = GradientDrawable.OVAL }
+            layoutParams = LinearLayout.LayoutParams(56,56).apply { leftMargin = 10 }
+            setOnClickListener { action() }
+        }
+        header.addView(roundAction("☼") { lightTheme = !lightTheme; home() })
+        header.addView(roundAction("▣") {
             scanner.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setPrompt("Scan the PrintFlow shop QR").setBeepEnabled(false).setOrientationLocked(true))
+        })
+        content.addView(header)
+        val hero = LinearLayout(this).apply {
+            orientation = 0; gravity = android.view.Gravity.CENTER_VERTICAL; setPadding(20,20,18,20)
+            background = GradientDrawable().apply { setColor(if(lightTheme) 0xFFE8EDDF.toInt() else 0xFF151C11.toInt()); cornerRadius = 30f }
         }
+        val heroText = LinearLayout(this).apply { orientation = 1 }
+        heroText.addView(TextView(this).apply { text = "P R I N T   M A D E   S I M P L E"; textSize = 10f; letterSpacing = .15f; setTextColor(0xFFC4F53A.toInt()) })
+        heroText.addView(TextView(this).apply { text = "Your documents.\nReady when you are."; textSize = 25f; setTextColor(fg); typeface = android.graphics.Typeface.DEFAULT_BOLD; setPadding(0,12,0,8) })
+        heroText.addView(TextView(this).apply { text = "Choose a print option, customize your paper and collect it nearby."; textSize = 13f; setTextColor(muted) })
+        hero.addView(heroText, LinearLayout.LayoutParams(0,-2,1f))
+        hero.addView(ImageView(this).apply { setImageResource(R.drawable.printflow_logo); layoutParams = LinearLayout.LayoutParams(100,100).apply { leftMargin = 8 } })
+        content.addView(hero, LinearLayout.LayoutParams(-1,-2).apply { topMargin = 22 })
+        content.addView(TextView(this).apply { text = "Q U I C K   S T A R T"; textSize = 10f; letterSpacing = .2f; setTextColor(muted); setPadding(0,28,0,8) })
+        content.addView(TextView(this).apply { text = "What do you need?"; textSize = 25f; setTextColor(fg); typeface = android.graphics.Typeface.DEFAULT_BOLD; setPadding(0,0,0,14) })
+        val grid = GridLayout(this).apply { columnCount = 2 }
+        val choices = listOf("1" to "Single side", "2" to "Front & back", "3" to "Black & white", "4" to "Full colour")
+        choices.forEachIndexed { index, choice ->
+            val tile = LinearLayout(this).apply {
+                orientation = 1; setPadding(16,18,14,16)
+                background = GradientDrawable().apply { setColor(if(lightTheme) 0xFFFFFFFF.toInt() else 0xFF1B2019.toInt()); cornerRadius = 25f; setStroke(1,if(lightTheme) 0xFFE1E5DA.toInt() else 0xFF343A30.toInt()) }
+                setOnClickListener {
+                    when(index) { 0 -> { side="single"; colour="bw" }; 1 -> { side="duplex"; colour="bw" }; 2 -> { side="single"; colour="bw" }; else -> { side="single"; colour="color" } }
+                    customize()
+                }
+            }
+            tile.addView(TextView(this).apply { text = choice.first; textSize = 18f; gravity = android.view.Gravity.CENTER; setTextColor(0xFF11150D.toInt()); typeface = android.graphics.Typeface.DEFAULT_BOLD; background = GradientDrawable().apply { setColor(0xFFC4F53A.toInt()); cornerRadius = 16f }; layoutParams = LinearLayout.LayoutParams(50,50) })
+            tile.addView(TextView(this).apply { text = choice.second; textSize = 15f; setTextColor(fg); typeface = android.graphics.Typeface.DEFAULT_BOLD; setPadding(0,14,0,0) })
+            grid.addView(tile, GridLayout.LayoutParams().apply { width=0; height=142; columnSpec=GridLayout.spec(GridLayout.UNDEFINED,1f); setMargins(5,5,5,5) })
+        }
+        content.addView(grid)
         if (shop.isNotBlank()) {
-            root.addView(TextView(this).apply { text = "QUICK START"; textSize = 10f; letterSpacing = .18f; setTextColor(0xFFB5C0AE.toInt()); setPadding(0,22,0,4) })
-            root.addView(TextView(this).apply { text = "What do you need?"; textSize = 23f; setTextColor(-1); typeface = android.graphics.Typeface.DEFAULT_BOLD; setPadding(0,0,0,10) })
-            optionsGrid()
-            root.addView(TextView(this).apply { text = "✓   Connected to shop   " + shop; textSize = 12f; setTextColor(0xFFD8F78A.toInt()); setPadding(14,14,14,14); background = GradientDrawable().apply { setColor(0xFF293718.toInt()); cornerRadius = 15f } })
+            content.addView(TextView(this).apply { text = "✓   Connected to shop   " + shop; textSize = 12f; setTextColor(0xFFE0F69B.toInt()); setPadding(16,15,16,15); background = GradientDrawable().apply { setColor(0xFF293718.toInt()); cornerRadius = 16f } }, LinearLayout.LayoutParams(-1,-2).apply { topMargin=18 })
+        } else {
+            content.addView(TextView(this).apply { text = "Scan a shop QR to connect and view its available services."; textSize = 12f; setTextColor(muted); setPadding(14,12,14,12) })
         }
-        root.addView(TextView(this).apply { text = "⌂\nHome"; gravity = android.view.Gravity.CENTER; textSize = 12f; setTextColor(0xFFC4F53A.toInt()); setPadding(0,28,0,12) })
+        val recent = LinearLayout(this).apply { orientation = 1; setPadding(17,18,17,18); background = GradientDrawable().apply { setColor(if(lightTheme) 0xFFFFFFFF.toInt() else 0xFF1B2019.toInt()); cornerRadius = 24f; setStroke(1,if(lightTheme) 0xFFE1E5DA.toInt() else 0xFF343A30.toInt()) } }
+        recent.addView(TextView(this).apply { text = "Recent print jobs"; textSize = 18f; setTextColor(fg); typeface = android.graphics.Typeface.DEFAULT_BOLD })
+        recent.addView(TextView(this).apply { text = if(fileName.isBlank()) "No recent print jobs yet." else "▤   " + fileName + "\n      " + shop + " · recent request"; textSize = 12f; setTextColor(muted); setPadding(0,14,0,4) })
+        content.addView(recent, LinearLayout.LayoutParams(-1,-2).apply { topMargin=18; bottomMargin=22 })
+        content.addView(TextView(this).apply { text = "⌂\nHome"; gravity = android.view.Gravity.CENTER; textSize = 12f; setTextColor(0xFFC4F53A.toInt()); setPadding(0,12,0,16) })
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1,0,1f))
+        setContentView(root)
     }
+
     private fun optionsGrid() {
         val grid = GridLayout(this).apply { columnCount = 2 }
         listOf("1\nSingle side" to "single", "2\nFront & back" to "duplex", "3\nBlack & white" to "bw", "4\nFull colour" to "color").forEach { pair ->
