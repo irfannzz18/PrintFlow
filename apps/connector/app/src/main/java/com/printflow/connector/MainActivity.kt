@@ -180,7 +180,7 @@ class MainActivity : Activity() {
                     val job = rows.getJSONObject(i)
                     lines.add(job.optString("fileName", "Print job") + " · " + job.optString("status", "queued"))
                 }
-                prefs.edit().putString(address, lines.joinToString("\\n")).apply()
+                prefs.edit().putString(address, lines.joinToString("\n")).apply()
                 runOnUiThread { renderConnected() }
             }
         } catch (_: Exception) {
