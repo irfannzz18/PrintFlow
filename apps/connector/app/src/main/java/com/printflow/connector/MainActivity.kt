@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.*
+import androidx.core.view.WindowCompat
 import org.json.JSONObject
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
@@ -45,6 +46,10 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, true)
+        window.statusBarColor = 0xFFF5F6F0.toInt()
+        window.navigationBarColor = 0xFFF5F6F0.toInt()
+        window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         screen()
         requestPermissionsIfNeeded()
     }
@@ -75,7 +80,6 @@ class MainActivity : Activity() {
         root.addView(queueTitle)
         connectedList = LinearLayout(this).apply { orientation = 1 }
         root.addView(connectedList)
-        root.addView(TextView(this).apply { text = "⌂   Home"; textSize = 12f; gravity = Gravity.CENTER; setTextColor(0xFF78A91B.toInt()); setPadding(0,22,0,8) })
         setContentView(ScrollView(this).apply { isFillViewport = true; addView(root) })
         renderConnected()
     }
