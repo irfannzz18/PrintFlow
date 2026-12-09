@@ -32,9 +32,36 @@ class MainActivity : ComponentActivity() {
 
     private val scanner = registerForActivityResult(ScanContract()) { result ->
         val raw = result.contents
-        if (raw.isNullOrBlank()) { status.text = "Scan cancelled. Tap Scan shop QR to try again."; return@registerForActivityResult }
-        shop = Regex("[?&](shop|shopId)=([A-Za-z0-9-]+)").find(raw)?.groupValues?.get(2) ?: raw.trim()
-        if (shop.matches(Regex("[A-Za-z0-9-]{2,20}"))) options() else { shop = ""; status.text = "Invalid PrintFlow QR." }
+        if (raw.isNullOrBlank()) {
+            home()
+            Toast.makeText(this, "Scan cancelled. You can scan again from Home.", Toast.LENGTH_SHORT).show()
+            return@registerForActivityResult
+        }
+        val code = Regex("[?&](shop|shopId)=([A-Za-z0-9-]+)").find(raw)?.groupValues?.get(2) ?: raw.trim()
+        if (!code.matches(Regex("[A-Za-z0-9-]{2,20}"))) {
+            home()
+            Toast.makeText(this, "This is not a valid PrintFlow shop QR.", Toast.LENGTH_LONG).show()
+            return@registerForActivityResult
+        }
+        Thread {
+            var connection: HttpURLConnection? = null
+            try {
+                connection = (URL(api + "/api/shops/" + code).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"; connectTimeout = 12000; readTimeout = 12000
+                }
+                if (connection.responseCode !in 200..299) throw Exception("Shop QR is not registered.")
+                val data = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+                if (!data.optBoolean("available", true)) throw Exception("This shop is not accepting print jobs right now.")
+                shop = code
+                getSharedPreferences("printflow_customer", MODE_PRIVATE).edit().putString("last_shop", code).apply()
+                runOnUiThread { options() }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    home()
+                    Toast.makeText(this, e.message ?: "Could not verify this shop. Check your internet.", Toast.LENGTH_LONG).show()
+                }
+            } finally { connection?.disconnect() }
+        }.start()
     }
     private val picker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -239,5 +266,22 @@ class MainActivity : ComponentActivity() {
             } finally { conn?.disconnect() }
         }.start()
     }
-    override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); WindowCompat.setDecorFitsSystemWindows(window, true); window.statusBarColor = 0xFF080B08.toInt(); window.navigationBarColor = 0xFF080B08.toInt(); window.decorView.systemUiVisibility = 0; home() }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, true)
+        window.statusBarColor = 0xFF080B08.toInt()
+        window.navigationBarColor = 0xFF080B08.toInt()
+        window.decorView.systemUiVisibility = 0
+        shop = getSharedPreferences("printflow_customer", MODE_PRIVATE).getString("last_shop", "") ?: ""
+        if (shop.isNotBlank()) {
+            Thread {
+                var connection: HttpURLConnection? = null
+                try {
+                    connection = (URL(api + "/api/shops/" + shop).openConnection() as HttpURLConnection).apply { connectTimeout = 10000; readTimeout = 10000 }
+                    if (connection.responseCode !in 200..299) shop = ""
+                } catch (_: Exception) { shop = "" } finally { connection?.disconnect() }
+                runOnUiThread { home() }
+            }.start()
+        } else home()
+    }
 }
