@@ -135,7 +135,7 @@ app.put('/api/admin/shops/:shopId', async (req, res) => {
 
 app.get('/api/shops/:shopId/jobs', async (req, res) => {
   if (!/^[A-Z0-9-]{2,20}$/.test(req.params.shopId)) return res.status(400).json({ error: 'Invalid shop code' });
-  const result = await pool.query('SELECT payload, status, created_at, file_name FROM jobs WHERE shop_id=$1 ORDER BY created_at DESC LIMIT 100', [req.params.shopId]);
+  const result = await pool.query('SELECT payload, status, created_at, file_name FROM jobs WHERE shop_id=$1 ORDER BY created_at DESC', [req.params.shopId]);
   res.json(result.rows.map(row => ({ ...row.payload, status: row.status, createdAt: row.created_at, fileName: row.file_name, fileUrl: '/api/jobs/' + row.payload.id + '/file' })));
 });
 app.patch('/api/jobs/:id/payment', async (req, res) => {
